@@ -1,7 +1,12 @@
 const axios = require('axios')
-
+const Cart = require('../models/cartModel')
 const paymentCreateController = async (req, res) => {
     try {
+        const { cartId, userId } = req.body
+        const existingCart = Cart.findById(cartId)
+        if (!existingCart) {
+            return res.status(404).json({success: false, message: 'Cart not found'})
+        }
         const tran_id = `LM-${Date.now()}`
         const paymentData = {
             store_id: 'aamarpaytest',
