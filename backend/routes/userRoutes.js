@@ -1,6 +1,7 @@
 const express = require('express')
 const { userUpdateController } = require('../controllers/userControllers')
 const { addtocartController, updateCartQuantityController } = require('../controllers/cartController')
+const { paymentCreateController } = require('../controllers/paymentControllers')
 const router = express.Router()
 
 /**
@@ -43,5 +44,6 @@ router.post('/update/:id', userUpdateController)
 
 router.post('/cart/add', addtocartController)
 router.post('/cart/update/quantity/:cartId', updateCartQuantityController)
+router.post('/payment/create',paymentCreateController)
 
 module.exports = router
