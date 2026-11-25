@@ -41,19 +41,20 @@ const updateCartQuantityController = async (req, res) => {
         }
 
         if (type !== 'inc' && type !== 'dec') {
-            return res.status(400).json({success: false,message: 'Invalid type. Use inc or dec'})}
+            return res.status(400).json({ success: false, message: 'Invalid type. Use inc or dec' })
+        }
 
         if (type === 'dec') {
             if (existingCart.quantity <= 1) {
                 await Cart.findByIdAndDelete(cartId)
-                return res.status(200).json({success: true,message: 'Cart item removed successfully'})
+                return res.status(200).json({ success: true, message: 'Cart item removed successfully' })
             }
             existingCart.quantity -= 1
         }
 
         if (type === 'inc') {
             if (existingCart.quantity + 1 > existingCart.product.stock) {
-                return res.status(400).json({success: false,message: 'Insufficient product stock', availableStock: existingCart.product.stock})
+                return res.status(400).json({ success: false, message: 'Insufficient product stock', availableStock: existingCart.product.stock })
             }
             existingCart.quantity += 1
         }
@@ -66,4 +67,14 @@ const updateCartQuantityController = async (req, res) => {
     }
 }
 
-module.exports = { updateCartQuantityController, addtocartController }
+const getallcarts = async (req, res) => {
+    const { owner } = req.body
+    try {
+        const carts = await Cart.find({ owner })
+        return res.status(200).json({ success: true, message: 'All cart found successfully', data: carts })
+    } catch (error) {
+        return res.status(500).json({ success: false, message: 'Internal server error' })
+    }
+}
+
+module.exports = { updateCartQuantityController, addtocartController,getallcarts}
