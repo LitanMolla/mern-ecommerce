@@ -18,6 +18,7 @@ const { createProductController, getAllProductsController,
 bulkProductsDownloadController,
 singleProductUpdateController
 } = require('../controllers/productControllers')
+const { createCouponController } = require('../controllers/CouponController')
 
 const router = express.Router()
 
@@ -677,5 +678,6 @@ router.post('/products/bulk/save', bulkProductsDownloadController)
  */
 router.post('/products/update/:id', upload.array('images'), singleProductUpdateController)
 
+router.post('/coupon/create',createCouponController)
 
 module.exports = router

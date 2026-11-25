@@ -18,8 +18,8 @@ const createProductController = async (req, res) => {
             category,
             subCategory,
             isMain = 0,
-            owner,
-            stock
+            stock,
+            discountType=''
         } = req.body
         // if (!title || !description || !shortDescription || !price || !images || !discountPrice || !category || !subCategory || !owner
         // ) {
@@ -41,7 +41,7 @@ const createProductController = async (req, res) => {
                 isMain: isMain == index
             }
         })
-        const product = new Product({ title, stock, description, shortDescription, price, discountPrice, category, subCategory, owner, images, slug, sku })
+        const product = new Product({ title, stock, description, shortDescription, price, discountPrice, category, subCategory, owner: req.user._id, images, slug, sku,discountType })
         await product.save()
         return res.status(201).json({ success: true, message: 'Product created successfully', data: product })
     } catch (error) {

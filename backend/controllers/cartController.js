@@ -3,8 +3,8 @@ const Product = require('../models/productModel')
 
 const addtocartController = async (req, res) => {
     try {
-        const { userId, productId, quantity = 1 } = req.body
-        const existingCart = await Cart.findOne({ owner: userId, product: productId })
+        const { productId, quantity = 1 } = req.body
+        const existingCart = await Cart.findOne({ owner: req.user._id, product: productId })
         const existingProduct = await Product.findById(productId)
         if (!existingProduct) {
             return res.status(404).json({ success: false, message: 'Product not found' })
@@ -23,7 +23,7 @@ const addtocartController = async (req, res) => {
             await existingCart.save()
             return res.status(200).json({ success: true, message: 'Quantity updated successfully', data: existingCart })
         }
-        const cart = new Cart({ quantity, owner: userId, product: productId })
+        const cart = new Cart({ quantity, owner: req.user._id, product: productId })
         await cart.save()
         return res.status(201).json({ success: true, message: 'Added to cart successfully', data: cart })
     } catch (error) {
@@ -68,9 +68,8 @@ const updateCartQuantityController = async (req, res) => {
 }
 
 const getallcarts = async (req, res) => {
-    const { owner } = req.body
     try {
-        const carts = await Cart.find({ owner })
+        const carts = await Cart.find({ owner: req.user._id })
         return res.status(200).json({ success: true, message: 'All cart found successfully', data: carts })
     } catch (error) {
         return res.status(500).json({ success: false, message: 'Internal server error' })

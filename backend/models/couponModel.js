@@ -9,13 +9,25 @@ const couponSchema = new Schema({
         trim: true,
     },
     discountType: {
-      type: String,
-      enum: ["percent", "fixed"],
-      required: true,
+        type: String,
+        enum: ["percent", "fixed"],
+        required: true,
     },
     minPurchase: {
-      type: Number,
-      default: 0,
+        type: Number,
+        default: 0,
+    },
+    discountValue: {
+        type: Number,
+        required: true,
+        min: 0
+    },
+    expireAt: {
+        type: Date,
+    },
+    owner: {
+        type: Schema.Types.ObjectId,
+        ref: 'User'
     },
     redeemedBy: [
         {
