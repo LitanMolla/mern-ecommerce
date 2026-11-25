@@ -1,25 +1,51 @@
 const axios = require('axios')
 const Cart = require('../models/cartModel')
+const Coupon = require('../models/couponModel')
+const Order = require('../models/orderModel')
 const paymentCreateController = async (req, res) => {
     try {
-        const { } = req.body
+        const { coupon = null } = req.body
         const user = req.user
         const existingCarts = await Cart.find({ owner: user._id }).lean().populate('product')
-        if (!existingCarts) {
+        if (!existingCarts.length) {
             return res.status(404).json({ success: false, message: 'Cart not found' })
         }
         let total = 0
+        let products = []
         existingCarts.map((cart) => {
+            products.push(cart.product)
             if (cart.product.discountType == 'percent') {
                 const discountPrice = (cart.product.price - (cart.product.price * cart.product.discountPrice) / 100) * cart.quantity
                 total += discountPrice
-            } else if (cart.product.discountType == 'fixed'){
+            } else if (cart.product.discountType == 'fixed') {
                 const discountPrice = (cart.product.price - cart.product.discountPrice) * cart.quantity
                 total += discountPrice
-            } else if(!cart.product.discountPrice || !cart.product.discountType){
-                total+=cart.product.price * cart.quantity
+            } else if (!cart.product.discountPrice || !cart.product.discountType) {
+                total += cart.product.price * cart.quantity
             }
         })
+        let couponDiscount = 0
+        if (coupon) {
+            const existingCoupon = await Coupon.findOne({ code: coupon.trim().toUpperCase() })
+            if (!existingCoupon) {
+                return res.status(404).json({ success: false, message: 'Invalid coupon code' })
+            }
+            if (existingCoupon.expireAt && existingCoupon.expireAt < new Date()) {
+                return res.status(400).json({ success: false, message: 'Coupon has expired' })
+            }
+            if (existingCoupon.redeemedBy.includes(req.user._id)) {
+                return res.status(400).json({ success: false, message: 'Coupon already used' })
+            }
+            if (total < existingCoupon.minPurchase) {
+                return res.status(400).json({ success: false, message: `Minimum purchase amount is ${existingCoupon.minPurchase}` })
+            }
+            if (existingCoupon.discountType === 'percent') {
+                couponDiscount = (total * existingCoupon.discountValue) / 100
+            } else if (existingCoupon.discountType === 'fixed') {
+                couponDiscount = existingCoupon.discountValue
+            }
+        }
+        total -= couponDiscount
         console.log(total)
         const tran_id = `LM-${Date.now()}`
         const paymentData = {
@@ -53,6 +79,17 @@ const paymentCreateController = async (req, res) => {
                 }
             }
         )
+
+        const order = new Order({
+            tran_id: tran_id,
+            owner: req.user._id,
+            amount: total,
+            coupon: coupon,
+            // desc: desc,
+            products: products
+        })
+
+        await order.save()
 
         return res.status(200).json({
             success: true,
