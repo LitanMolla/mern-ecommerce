@@ -333,7 +333,7 @@ router.post('/products/create', upload.array('images'), createProductController)
  *       500:
  *         description: Internal server error
  */
-router.get('/products/all', getAllProductsController)
+
 
 /**
  * @swagger
@@ -370,7 +370,7 @@ router.get('/products/all', getAllProductsController)
  *       500:
  *         description: Internal server error
  */
-router.get('/products/:id', getSingleProductsController)
+
 
 /**
  * @swagger
