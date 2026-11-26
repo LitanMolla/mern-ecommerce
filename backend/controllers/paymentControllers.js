@@ -2,6 +2,7 @@ const axios = require('axios')
 const Cart = require('../models/cartModel')
 const Coupon = require('../models/couponModel')
 const Order = require('../models/orderModel')
+const Product = require('../models/productModel')
 const paymentCreateController = async (req, res) => {
     try {
         const { coupon = null } = req.body
@@ -11,9 +12,7 @@ const paymentCreateController = async (req, res) => {
             return res.status(404).json({ success: false, message: 'Cart not found' })
         }
         let total = 0
-        let products = []
         existingCarts.map((cart) => {
-            products.push(cart.product)
             if (cart.product.discountType == 'percent') {
                 const discountPrice = (cart.product.price - (cart.product.price * cart.product.discountPrice) / 100) * cart.quantity
                 total += discountPrice
@@ -86,7 +85,7 @@ const paymentCreateController = async (req, res) => {
             amount: total,
             coupon: coupon,
             // desc: desc,
-            products: products
+            products: existingCarts
         })
 
         await order.save()
@@ -132,5 +131,33 @@ const paymentVerificationController = async (req, res) => {
     }
 }
 
+const reOrderController = async (req, res) => {
+    try {
+        const { orderId } = req.params
+        const existingOrder = await Order.findById(orderId)
+        if (!existingOrder) {
+            return res.status(404).json({ success: false, message: 'Order not found' })
+        }
+        existingOrder.products.map(async (cart) => {
+            const existingCart = await Cart.findOne({ owner: req.user._id, product: cart.product._id })
+            const existingProduct = await Product.findById(cart.product._id)
+            if (existingProduct.stock>=cart.quantity) {
+                if (existingCart) {
+                existingCart.quantity += cart.quantity
+                await existingCart.save()
+            } else {
+                const newCart = new Cart({ owner: req.user._id, product: cart.product._id, quantity: cart.quantity })
+                await newCart.save()
+            }
+            } else{
+                return res.status(400).json({ success: false, message: 'Stock out' })
+            }
+        })
+        // need fix send response
+        return res.status(200).json({ success: true, message: "Reorder added to cart successfully", data: existingOrder.products })
+    } catch (error) {
+        return res.status(500).json({ success: false, message: 'Internal server error' })
+    }
+}
 
-module.exports = { paymentCreateController, paymentVerificationController }
+module.exports = { paymentCreateController, paymentVerificationController, reOrderController }
