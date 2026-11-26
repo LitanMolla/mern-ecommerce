@@ -3,6 +3,7 @@ const slugify = require("slugify")
 const { readSheet } = require('read-excel-file/node')
 const writeExcelFile = require('write-excel-file/node')
 const Product = require('../models/productModel');
+const Cart = require('../models/cartModel');
 const { schema, columns } = require("../utils/productsUtility");
 
 
@@ -19,7 +20,7 @@ const createProductController = async (req, res) => {
             subCategory,
             isMain = 0,
             stock,
-            discountType=''
+            discountType = ''
         } = req.body
         // if (!title || !description || !shortDescription || !price || !images || !discountPrice || !category || !subCategory || !owner
         // ) {
@@ -41,11 +42,11 @@ const createProductController = async (req, res) => {
                 isMain: isMain == index
             }
         })
-        const product = new Product({ title, stock, description, shortDescription, price, discountPrice, category, subCategory, owner: req.user._id, images, slug, sku,discountType })
+        const product = new Product({ title, stock, description, shortDescription, price, discountPrice, category, subCategory, owner: req.user._id, images, slug, sku, discountType })
         await product.save()
         return res.status(201).json({ success: true, message: 'Product created successfully', data: product })
     } catch (error) {
-        return res.status(500).json({ status: false, message: 'Internal server error', error })
+        return res.status(500).json({ status: false, message: 'Internal server error' })
     }
 }
 
@@ -104,13 +105,17 @@ const getProductsBySubCategoryController = async (req, res) => {
 const deleteProductsController = async (req, res) => {
     try {
         const { id } = req.params
+        const existingCart = await Cart.findOne({ product: id })
+        if (existingCart) {
+            return res.status(400).json({ success: false, message: 'Product is added to cart. You can not delete it right now' })
+        }
         const deletedProduct = await Product.findByIdAndDelete(id)
         if (!deletedProduct) {
             return res.status(404).json({ success: false, message: 'Product not found or already deleted' })
         }
         return res.status(200).json({ success: true, message: 'Product deleted successfully', data: deletedProduct })
     } catch (error) {
-        return res.status(500).json({ status: false, message: 'Internal server error' })
+        return res.status(500).json({ success: false, message: 'Internal server error' })
     }
 }
 
