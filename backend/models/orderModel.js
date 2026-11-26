@@ -26,7 +26,7 @@ const orderSchema = new Schema({
     },
     status: {
         type: String,
-        enum: ["PENDING", "PAID", "FAILED", "CANCELLED"],
+        enum: ["PENDING", "PAID", "FAILED", "CANCELLED",],
         default: "PENDING",
     },
 }, { timestamps: true })

@@ -1,7 +1,7 @@
 const express = require('express')
 const { userUpdateController } = require('../controllers/userControllers')
 const { addtocartController, updateCartQuantityController, getallcarts } = require('../controllers/cartController')
-const { paymentCreateController } = require('../controllers/paymentControllers')
+const { paymentCreateController, paymentVerificationController } = require('../controllers/paymentControllers')
 const router = express.Router()
 
 /**
@@ -47,5 +47,6 @@ router.post('/cart/update/quantity/:cartId', updateCartQuantityController)
 router.get('/cart/all', getallcarts)
 
 router.post('/payment/create', paymentCreateController)
+router.get('/payment/verify/:tran_id', paymentVerificationController)
 
 module.exports = router
