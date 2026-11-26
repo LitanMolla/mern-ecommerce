@@ -138,8 +138,8 @@ const resetPasswordController = async (req, res) => {
             return res.status(404).json({ success: false, message: 'User not found.' })
         }
         const hashPassword = bcrypt.hashSync(password, 10)
-        const updateUser = await User.findByIdAndUpdate(decode._id, { password: hashPassword }, { new: true , runValidators: true})
-        return res.status(200).json({ success: true, message: 'Password reset successfully', data: updateUser })
+        await User.findByIdAndUpdate(decode._id, { password: hashPassword }, { returnDocument: 'after', runValidators: true})
+        return res.status(200).json({ success: true, message: 'Password reset successfully'})
     } catch (error) {
         return res.status(400).json({ success: false, message: 'Invalid token or token expired', })
     }

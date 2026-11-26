@@ -8,8 +8,7 @@ const {
     getAllCategories,
 } = require('../controllers/vendorController')
 const upload = require('../middlewares/uploadMiddleware')
-const { createProductController, getAllProductsController,
-    getSingleProductsController,
+const { createProductController, 
     getProductsByOwnerController,
     deleteProductsController,
     getProductsBySubCategoryController,
@@ -304,72 +303,6 @@ router.get('/user/:id/category', getAllCategoriesByOwner)
  *         description: Internal server error
  */
 router.post('/products/create', upload.array('images'), createProductController)
-
-/**
- * @swagger
- * /api/v1/vendor/products/all:
- *   get:
- *     summary: Get all products
- *     tags:
- *       - Vendor Products
- *     responses:
- *       200:
- *         description: Products fetched successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                   example: true
- *                 message:
- *                   type: string
- *                   example: Products get successfully
- *                 data:
- *                   type: array
- *                   items:
- *                     type: object
- *       500:
- *         description: Internal server error
- */
-
-
-/**
- * @swagger
- * /api/v1/vendor/products/{id}:
- *   get:
- *     summary: Get a single product by ID
- *     tags:
- *       - Vendor Products
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: Product ID
- *     responses:
- *       200:
- *         description: Product fetched successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                   example: true
- *                 message:
- *                   type: string
- *                   example: Product get successfully
- *                 data:
- *                   type: object
- *       404:
- *         description: Product not found
- *       500:
- *         description: Internal server error
- */
 
 
 /**

@@ -1,13 +1,14 @@
 const User = require('../models/userModel')
 const Category = require('../models/categoryModel')
 const Product = require('../models/productModel')
+
 const userUpdateController = async (req, res) => {
     try {
         const { id } = req.params
         if (!id) {
             return res.status(400).json({ status: false, message: 'User id required' })
         }
-        const updatedUser = await User.findByIdAndUpdate(id, req.body, { new: true }).select('-password')
+        const updatedUser = await User.findByIdAndUpdate(id, req.body, { returnDocument: 'after', runValidators: true })
         if (!updatedUser) {
             return res.status(400).json({ status: false, message: 'User not found' })
         }
@@ -19,7 +20,7 @@ const userUpdateController = async (req, res) => {
 
 const getAllUsersController = async (req, res) => {
     try {
-        const users = await User.find({}).select('-password')
+        const users = await User.find()
         return res.status(200).json({
             success: true,
             message: `Total ${users.length} user found`,
@@ -31,10 +32,10 @@ const getAllUsersController = async (req, res) => {
 }
 const getAllActiveUsersController = async (req, res) => {
     try {
-        const users = await User.find({ status: 'active' }).select('-password')
+        const users = await User.find({ status: 'active' })
         return res.status(200).json({
             success: true,
-            message: `Total ${users.length} user found`,
+            message: `Total ${users.length} active user found`,
             data: users
         })
     } catch (error) {
@@ -43,10 +44,10 @@ const getAllActiveUsersController = async (req, res) => {
 }
 const getAllDeactiveUsersController = async (req, res) => {
     try {
-        const users = await User.find({ status: 'suspended' }).select('-password')
+        const users = await User.find({ status: 'suspended' })
         return res.status(200).json({
             success: true,
-            message: `Total ${users.length} user found`,
+            message: `Total ${users.length} suspended user found`,
             data: users
         })
     } catch (error) {
@@ -60,7 +61,7 @@ const getUserController = async (req, res) => {
         if (!id) {
             return res.status(400).json({ status: false, message: 'User id required' })
         }
-        const user = await User.findById(id).select('-password')
+        const user = await User.findById(id)
         if (!user) {
             return res.status(400).json({ status: false, message: 'User not found' })
         }
@@ -73,7 +74,7 @@ const deleteUserController = async (req, res) => {
     try {
         const { id } = req.params
         if (!id) {
-            return req.status(400).json({ status: false, message: 'User id required' })
+            return res.status(400).json({ status: false, message: 'User id required' })
         }
         const user = await User.findByIdAndDelete(id)
         if (!user) {
@@ -100,7 +101,7 @@ const updateCategory = async (req, res) => {
         if (!existingCategory) {
             return res.status(404).json({ success: false, message: 'Category not found' })
         }
-        const updatedCategory = await Category.findByIdAndUpdate(id, { name: updateName }, { new: true })
+        const updatedCategory = await Category.findByIdAndUpdate(id, { name: updateName }, { returnDocument: 'after' , runValidators: true})
         return res.status(200).json({ success: true, message: 'Category updated', data: updatedCategory })
     } catch (error) {
         return res.status(500).json({ status: false, message: 'Internal server error' })
@@ -155,7 +156,7 @@ const productStatusUpdateController = async (req, res) => {
         }
         return res.status(200).json({ success: true, message: 'Product updated successfully', data })
     } catch (error) {
-        return res.status(500).json({ status: false, message: 'Internal server error' , error})
+        return res.status(500).json({ status: false, message: 'Internal server error'})
     }
 }
 

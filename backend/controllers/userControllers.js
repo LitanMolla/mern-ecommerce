@@ -5,7 +5,7 @@ const userUpdateController = async (req, res) => {
         if (!id) {
             return res.status(400).json({ status: false, message: 'User id required' })
         }
-        const updatedUser = await User.findByIdAndUpdate(id, req.body, { new: true }).select('-password')
+        const updatedUser = await User.findByIdAndUpdate(id, req.body, { returnDocument: 'after' })
         if (!updatedUser) {
             return res.status(400).json({ status: false, message: 'User not found' })
         }

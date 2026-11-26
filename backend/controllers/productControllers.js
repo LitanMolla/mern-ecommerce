@@ -52,7 +52,7 @@ const createProductController = async (req, res) => {
 
 const getAllProductsController = async (req, res) => {
     try {
-        const products = await Product.find().populate(['owner', 'category', 'subCategory'])
+        const products = await Product.find({status: 'approved'}).populate(['owner', 'category', 'subCategory'])
         return res.status(200).json({ success: true, message: 'Products get successfully', data: products })
     } catch (error) {
         return res.status(500).json({ status: false, message: 'Internal server error' })
