@@ -538,6 +538,8 @@ router.post('/products/bulk/save', bulkProductsDownloadController)
  *     summary: Update a product by ID
  *     tags:
  *       - Vendor Products
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -560,6 +562,11 @@ router.post('/products/bulk/save', bulkProductsDownloadController)
  *                 type: string
  *               price:
  *                 type: number
+ *               discountType:
+ *                 type: string
+ *                 enum:
+ *                   - percent
+ *                   - fixed
  *               discountPrice:
  *                 type: number
  *               stock:
@@ -611,6 +618,67 @@ router.post('/products/bulk/save', bulkProductsDownloadController)
  */
 router.post('/products/update/:id', upload.array('images'), singleProductUpdateController)
 
+/**
+ * @swagger
+ * /api/v1/vendor/coupon/create:
+ *   post:
+ *     summary: Create a new coupon
+ *     tags:
+ *       - Vendor Coupon
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - code
+ *               - discountType
+ *               - discountValue
+ *             properties:
+ *               code:
+ *                 type: string
+ *                 example: SAVE10
+ *               discountType:
+ *                 type: string
+ *                 enum:
+ *                   - percent
+ *                   - fixed
+ *                 example: percent
+ *               discountValue:
+ *                 type: number
+ *                 example: 10
+ *               minPurchase:
+ *                 type: number
+ *                 default: 0
+ *                 example: 500
+ *               expireAt:
+ *                 type: string
+ *                 format: date-time
+ *                 example: 2026-12-31T23:59:59.000Z
+ *     responses:
+ *       201:
+ *         description: Coupon created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Coupon created successfully
+ *                 coupon:
+ *                   type: object
+ *       400:
+ *         description: Missing required fields, invalid discount type/value, past expiry date, or coupon already exists
+ *       500:
+ *         description: Internal server error
+ */
 router.post('/coupon/create',createCouponController)
 
 module.exports = router
