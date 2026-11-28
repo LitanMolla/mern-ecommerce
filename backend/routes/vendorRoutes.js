@@ -17,7 +17,7 @@ const { createProductController,
 bulkProductsDownloadController,
 singleProductUpdateController
 } = require('../controllers/productControllers')
-const { createCouponController } = require('../controllers/CouponController')
+const { createCouponController } = require('../controllers/couponController')
 
 const router = express.Router()
 
