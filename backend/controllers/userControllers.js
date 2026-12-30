@@ -72,4 +72,89 @@ const addWishlistController = async (req, res) => {
     }
 }
 
-module.exports = { userUpdateController , addWishlistController}
+const getWishlistController = async (req, res) => {
+    try {
+        const wishlist = await Wishlist.find({
+            user: req.user.id
+        }).populate('product')
+
+        return res.status(200).json({
+            success: true,
+            message: 'Wishlist fetched successfully',
+            data: wishlist
+        })
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: 'Internal server error'
+        })
+    }
+}
+
+const removeWishlistController = async (req, res) => {
+    try {
+        const { productId } = req.params
+
+        if (!mongoose.isObjectIdOrHexString(productId)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid product id'
+            })
+        }
+
+        const wishlist = await Wishlist.findOneAndDelete({
+            user: req.user.id,
+            product: productId
+        })
+
+        if (!wishlist) {
+            return res.status(404).json({
+                success: false,
+                message: 'Product not found in wishlist'
+            })
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: 'Product removed from wishlist successfully'
+        })
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: 'Internal server error'
+        })
+    }
+}
+
+const checkWishlistController = async (req, res) => {
+    try {
+        const { productId } = req.params
+
+        if (!mongoose.isObjectIdOrHexString(productId)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid product id'
+            })
+        }
+
+        const wishlist = await Wishlist.findOne({
+            user: req.user.id,
+            product: productId
+        })
+
+        return res.status(200).json({
+            success: true,
+            isWishlisted: !!wishlist
+        })
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: 'Internal server error'
+        })
+    }
+}
+
+module.exports = { userUpdateController, addWishlistController, getWishlistController, removeWishlistController , checkWishlistController}

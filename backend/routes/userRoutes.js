@@ -1,5 +1,5 @@
 const express = require('express')
-const { userUpdateController, addWishlistController } = require('../controllers/userControllers')
+const { userUpdateController, addWishlistController, getWishlistController, removeWishlistController, checkWishlistController } = require('../controllers/userControllers')
 const { addtocartController, updateCartQuantityController, getallcarts } = require('../controllers/cartController')
 const { paymentCreateController, paymentVerificationController, reOrderController, rePaymentController } = require('../controllers/paymentControllers')
 const router = express.Router()
@@ -326,7 +326,12 @@ router.post('/repayment/:orderId', rePaymentController)
  */
 router.get('/reorder/:orderId', reOrderController)
 
-router.post('/wishlist',addWishlistController)
+router.post('/wishlist', addWishlistController)
 
+router.get('/wishlist', getWishlistController)
+
+router.delete('/wishlist/:productId', removeWishlistController)
+
+router.get('/wishlist/check/:productId', checkWishlistController)
 
 module.exports = router
