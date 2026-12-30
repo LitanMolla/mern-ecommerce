@@ -288,6 +288,35 @@ let reviewController = async (req, res) => {
     }
 }
 
+const getProductReviewsController = async (req, res) => {
+    try {
+        const { productId } = req.params
+
+        if (!mongoose.isObjectIdOrHexString(productId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid product id"
+            })
+        }
+
+        const reviews = await Review.find({
+            product: productId
+        }).populate('user', 'fullName')
+
+        return res.status(200).json({
+            success: true,
+            message: "Reviews fetched successfully",
+            data: reviews
+        })
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        })
+    }
+}
+
 module.exports = {
     createProductController,
     getAllProductsController,
@@ -299,5 +328,6 @@ module.exports = {
     bulkProductsUploadController,
     bulkProductsDownloadController,
     singleProductUpdateController,
-    reviewController
+    reviewController,
+    getProductReviewsController
 }

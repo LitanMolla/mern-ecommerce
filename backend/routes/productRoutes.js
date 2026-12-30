@@ -1,5 +1,5 @@
 const express = require('express')
-const { getAllProductsController, getSingleProductsController } = require('../controllers/productControllers')
+const { getAllProductsController, getSingleProductsController, getProductReviewsController } = require('../controllers/productControllers')
 const router = express.Router()
 
 /**
@@ -195,5 +195,7 @@ router.get('/', getAllProductsController)
  *         description: Internal server error.
  */
 router.get('/:id', getSingleProductsController)
+
+router.get('/reviews/:productId', getProductReviewsController)
 
 module.exports=router
