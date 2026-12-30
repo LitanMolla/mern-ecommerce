@@ -8,7 +8,7 @@ const generateAccessToken = require('../utils/generateAccessToken');
 
 const registerController = async (req, res) => {
     try {
-        const { email, password, confirmPassword, terms, fullName } = req.body
+        const { email, password, confirmPassword, terms, fullName } = req.body || {}
         if (!email || !password || terms !== true) {
             return res.status(400).json({ success: false, message: 'Please fill in all required fields.' })
         }

@@ -3,7 +3,7 @@ const Product = require('../models/productModel')
 
 const addtocartController = async (req, res) => {
     try {
-        const { productId, quantity = 1 } = req.body
+        const { productId, quantity = 1 } = req.body || {}
         const existingCart = await Cart.findOne({ owner: req.user._id, product: productId })
         const existingProduct = await Product.findById(productId)
         if (!existingProduct) {

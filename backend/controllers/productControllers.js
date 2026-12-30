@@ -21,7 +21,7 @@ const createProductController = async (req, res) => {
             isMain = 0,
             stock,
             discountType = ''
-        } = req.body
+        } = req.body || {}
         // if (!title || !description || !shortDescription || !price || !images || !discountPrice || !category || !subCategory || !owner
         // ) {
         //     return res.status(400).json({ success: false, message: 'Please fill up all feild' })
@@ -46,7 +46,7 @@ const createProductController = async (req, res) => {
         await product.save()
         return res.status(201).json({ success: true, message: 'Product created successfully', data: product })
     } catch (error) {
-        return res.status(500).json({ status: false, message: 'Internal server error' })
+        return res.status(500).json({ status: false, message: 'Internal server error'})
     }
 }
 

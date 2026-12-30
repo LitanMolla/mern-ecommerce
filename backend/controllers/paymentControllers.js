@@ -3,9 +3,10 @@ const Cart = require('../models/cartModel')
 const Coupon = require('../models/couponModel')
 const Order = require('../models/orderModel')
 const Product = require('../models/productModel')
+const crypto = require('crypto')
 const paymentCreateController = async (req, res) => {
     try {
-        const { coupon = null } = req.body
+        const { coupon = null } = req.body || {}
         const user = req.user
         const existingCarts = await Cart.find({ owner: user._id }).lean().populate('product')
         if (!existingCarts.length) {
@@ -45,7 +46,6 @@ const paymentCreateController = async (req, res) => {
             }
         }
         total -= couponDiscount
-        console.log(total)
         const tran_id = `LM-${Date.now()}`
         const paymentData = {
             store_id: 'aamarpaytest',
@@ -141,15 +141,15 @@ const reOrderController = async (req, res) => {
         existingOrder.products.map(async (cart) => {
             const existingCart = await Cart.findOne({ owner: req.user._id, product: cart.product._id })
             const existingProduct = await Product.findById(cart.product._id)
-            if (existingProduct.stock>=cart.quantity) {
+            if (existingProduct.stock >= cart.quantity) {
                 if (existingCart) {
-                existingCart.quantity += cart.quantity
-                await existingCart.save()
+                    existingCart.quantity += cart.quantity
+                    await existingCart.save()
+                } else {
+                    const newCart = new Cart({ owner: req.user._id, product: cart.product._id, quantity: cart.quantity })
+                    await newCart.save()
+                }
             } else {
-                const newCart = new Cart({ owner: req.user._id, product: cart.product._id, quantity: cart.quantity })
-                await newCart.save()
-            }
-            } else{
                 return res.status(400).json({ success: false, message: 'Stock out' })
             }
         })
@@ -160,4 +160,64 @@ const reOrderController = async (req, res) => {
     }
 }
 
-module.exports = { paymentCreateController, paymentVerificationController, reOrderController }
+const rePaymentController = async (req, res) => {
+    try {
+        const order = await Order.findOne({ _id: req.params.orderId, owner: req.user._id })
+
+        if (!order)
+            return res.status(404).json({ success: false, message: 'Order not found' })
+
+        if (!['PENDING', 'FAILED'].includes(order.status))
+            return res.status(400).json({ success: false, message: 'Repayment not allowed' })
+
+        // Verify previous payment
+        const { data } = await axios.get(
+            `https://sandbox.aamarpay.com/api/v1/trxcheck/request.php?request_id=${order.tran_id}&store_id=${process.env.AAMARPAY_STORE_ID}&signature_key=${process.env.AAMARPAY_SIGNATURE_KEY}&type=json`
+        )
+
+        if (!['3', '7'].includes(String(data.status_code)))
+            return res.status(409).json({ success: false, message: 'Payment already paid or unconfirmed' })
+
+        const tran_id = `LM-${require('crypto').randomBytes(12).toString('hex')}`
+
+        const updatedOrder = await Order.findOneAndUpdate(
+            { _id: order._id, tran_id: order.tran_id, status: { $in: ['PENDING', 'FAILED'] } },
+            { $set: { tran_id, status: 'PENDING' } }
+        )
+
+        if (!updatedOrder)
+            return res.status(409).json({ success: false, message: 'Payment already processing' })
+
+        const response = await axios.post(
+            'https://sandbox.aamarpay.com/jsonpost.php',
+            {
+                store_id: process.env.AAMARPAY_STORE_ID,
+                signature_key: process.env.AAMARPAY_SIGNATURE_KEY,
+                tran_id,
+                amount: order.amount,
+                currency: 'BDT',
+                success_url: process.env.PAYMENT_SUCCESS_URL,
+                fail_url: process.env.PAYMENT_FAIL_URL,
+                cancel_url: process.env.PAYMENT_CANCEL_URL,
+                desc: 'Order Repayment',
+                cus_name: req.user.name,
+                cus_email: req.user.email,
+                cus_phone: req.user.phone,
+                cus_add1: 'Dhaka',
+                cus_city: 'Dhaka',
+                cus_country: 'Bangladesh',
+                type: 'json'
+            }
+        )
+
+        if (!response.data.payment_url)
+            return res.status(502).json({ success: false, message: 'Payment initiation unconfirmed' })
+
+        return res.status(200).json({ success: true, data: response.data })
+
+    } catch (error) {
+        return res.status(500).json({ success: false, message: 'Repayment failed' })
+    }
+}
+
+module.exports = { paymentCreateController, paymentVerificationController, reOrderController , rePaymentController}

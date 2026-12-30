@@ -1,6 +1,8 @@
 const User = require('../models/userModel')
 const Category = require('../models/categoryModel')
 const Product = require('../models/productModel')
+const Cart = require('../models/cartModel')
+const mongoose = require('mongoose')
 
 const userUpdateController = async (req, res) => {
     try {
@@ -70,19 +72,50 @@ const getUserController = async (req, res) => {
         return res.status(500).json({ status: false, message: 'Internal server error' })
     }
 }
+
 const deleteUserController = async (req, res) => {
     try {
         const { id } = req.params
-        if (!id) {
-            return res.status(400).json({ status: false, message: 'User id required' })
+
+        if (!mongoose.isObjectIdOrHexString(id)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid user id'
+            })
         }
+
+        const productIds = await Product.distinct('_id', { owner: id })
+
+        const existingCart = await Cart.find({
+            product: { $in: productIds }
+        })
+
+        if (existingCart.length > 0) {
+            return res.status(409).json({
+                success: false,
+                message: 'Cannot delete user because their products are in customer carts'
+            })
+        }
+
         const user = await User.findByIdAndDelete(id)
+
         if (!user) {
-            return res.status(400).json({ status: false, message: 'User not found' })
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            })
         }
-        return res.status(200).json({ success: true, message: 'User deleted successfully' })
+
+        return res.status(200).json({
+            success: true,
+            message: 'User deleted successfully'
+        })
+
     } catch (error) {
-        return res.status(500).json({ status: false, message: 'Internal server error' })
+        return res.status(500).json({
+            success: false,
+            message: 'Internal server error'
+        })
     }
 }
 

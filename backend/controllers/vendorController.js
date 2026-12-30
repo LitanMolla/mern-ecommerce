@@ -6,7 +6,7 @@ const getCategoriesByOwnerPromise = require('../utils/getCategoriesByOwnerPromis
 // category controller start
 const createCategory = async (req, res) => {
     try {
-        const { name } = req.body
+        const { name } = req.body || {}
         if (!name) {
             return res.status(400).json({ success: false, message: 'Name is required' })
         }
@@ -25,7 +25,7 @@ const createCategory = async (req, res) => {
 
 const createSubCategory = async (req, res) => {
     try {
-        const { name, parentCategory } = req.body
+        const { name, parentCategory } = req.body || {}
         if (!name || !parentCategory) {
             return res.status(400).json({ success: false, message: 'Name and parentCategory id is required' })
         }
@@ -39,7 +39,7 @@ const createSubCategory = async (req, res) => {
         await subcategory.save()
         return res.status(201).json({ success: true, message: 'Subcategory created successfully', data: subcategory })
     } catch (error) {
-        return res.status(500).json({ status: false, message: 'Internal server error', error })
+        return res.status(500).json({ status: false, message: 'Internal server error' })
     }
 }
 

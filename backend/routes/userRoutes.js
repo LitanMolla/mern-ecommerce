@@ -1,7 +1,7 @@
 const express = require('express')
 const { userUpdateController } = require('../controllers/userControllers')
 const { addtocartController, updateCartQuantityController, getallcarts } = require('../controllers/cartController')
-const { paymentCreateController, paymentVerificationController, reOrderController } = require('../controllers/paymentControllers')
+const { paymentCreateController, paymentVerificationController, reOrderController, rePaymentController } = require('../controllers/paymentControllers')
 const router = express.Router()
 
 /**
@@ -279,6 +279,8 @@ router.post('/payment/create', paymentCreateController)
  *         description: Internal server error
  */
 router.get('/payment/verify/:tran_id', paymentVerificationController)
+
+router.post('/repayment/:orderId', rePaymentController)
 
 /**
  * @swagger
