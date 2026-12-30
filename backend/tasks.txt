@@ -1,7 +1,7 @@
 1. backend - feature list
 2. Api: Delete User -> vendor onar product karo cart e thakle delete hobe na => done
-3. Wish List
-4. faild hole abar payment kora
-5. product and comment: multiple image delete
-6. all product export as excel
+3. Wish List => done
+4. faild hole abar payment kora => ongoing
+5. product and comment: multiple image delete 
+6. all product export as excel => done agei
 7. Swagger for all API

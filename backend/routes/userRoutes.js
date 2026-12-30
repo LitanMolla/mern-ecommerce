@@ -1,7 +1,9 @@
 const express = require('express')
+const upload = require('../middlewares/uploadMiddleware')
 const { userUpdateController, addWishlistController, getWishlistController, removeWishlistController, checkWishlistController } = require('../controllers/userControllers')
 const { addtocartController, updateCartQuantityController, getallcarts } = require('../controllers/cartController')
 const { paymentCreateController, paymentVerificationController, reOrderController, rePaymentController } = require('../controllers/paymentControllers')
+const { reviewController } = require('../controllers/productControllers')
 const router = express.Router()
 
 /**
@@ -333,5 +335,7 @@ router.get('/wishlist', getWishlistController)
 router.delete('/wishlist/:productId', removeWishlistController)
 
 router.get('/wishlist/check/:productId', checkWishlistController)
+
+router.post('/review/:productId',upload.array('images'), reviewController)
 
 module.exports = router

@@ -3,9 +3,11 @@ const slugify = require("slugify")
 const { readSheet } = require('read-excel-file/node')
 const writeExcelFile = require('write-excel-file/node')
 const Product = require('../models/productModel');
+const Order = require('../models/orderModel');
 const Cart = require('../models/cartModel');
+const Review = require('../models/reviewModel');
 const { schema, columns } = require("../utils/productsUtility");
-
+const mongoose = require('mongoose')
 
 // product controller start
 const createProductController = async (req, res) => {
@@ -46,13 +48,13 @@ const createProductController = async (req, res) => {
         await product.save()
         return res.status(201).json({ success: true, message: 'Product created successfully', data: product })
     } catch (error) {
-        return res.status(500).json({ status: false, message: 'Internal server error'})
+        return res.status(500).json({ status: false, message: 'Internal server error' })
     }
 }
 
 const getAllProductsController = async (req, res) => {
     try {
-        const products = await Product.find({status: 'approved'}).populate(['owner', 'category', 'subCategory'])
+        const products = await Product.find({ status: 'approved' }).populate(['owner', 'category', 'subCategory'])
         return res.status(200).json({ success: true, message: 'Products get successfully', data: products })
     } catch (error) {
         return res.status(500).json({ status: false, message: 'Internal server error' })
@@ -152,7 +154,7 @@ const bulkProductsDownloadController = async (req, res) => {
     try {
         const data = await Product.find().lean()
 
-        await writeExcelFile(data, { columns }).toFile(`./files/products-${Date.now()}.xlsx`)
+        await writeExcelFile(data, { columns }).toFile(`./uploads/products-${Date.now()}.xlsx`)
 
         res.status(200).json({ success: true, message: 'Product download successfully' })
     } catch (error) {
@@ -216,6 +218,76 @@ const singleProductUpdateController = async (req, res) => {
     }
 }
 
+let reviewController = async (req, res) => {
+    try {
+        const { productId } = req.params
+        const { rating, comment } = req.body || {}
+
+        if (!mongoose.isObjectIdOrHexString(productId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid product id"
+            })
+        }
+
+        if (!Number.isInteger(Number(rating)) || Number(rating) < 1 || Number(rating) > 5) {
+            return res.status(400).json({
+                success: false,
+                message: "Rating must be between 1 and 5"
+            })
+        }
+
+        const existingOrder = await Order.findOne({
+            owner: req.user._id,
+            status: "PAID",
+            'products.product._id': new mongoose.Types.ObjectId(productId)
+        })
+
+        if (!existingOrder) {
+            return res.status(403).json({
+                success: false,
+                message: "You can only review purchased products"
+            })
+        }
+
+        const existingReview = await Review.findOne({
+            user: req.user._id,
+            product: productId
+        })
+
+        if (existingReview) {
+            return res.status(409).json({
+                success: false,
+                message: "You have already reviewed this product"
+            })
+        }
+
+        const images = (req.files || []).map(item => ({ url: item.path }))
+
+        let review = new Review({
+            user: req.user._id,
+            product: productId,
+            rating,
+            comment,
+            images
+        })
+
+        await review.save()
+
+        return res.status(201).json({
+            success: true,
+            message: "Review submitted successfully",
+            data: review
+        })
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        })
+    }
+}
+
 module.exports = {
     createProductController,
     getAllProductsController,
@@ -226,5 +298,6 @@ module.exports = {
     getProductsBySubCategoryController,
     bulkProductsUploadController,
     bulkProductsDownloadController,
-    singleProductUpdateController
+    singleProductUpdateController,
+    reviewController
 }
