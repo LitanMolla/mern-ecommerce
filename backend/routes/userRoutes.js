@@ -1,5 +1,5 @@
 const express = require('express')
-const { userUpdateController } = require('../controllers/userControllers')
+const { userUpdateController, addWishlistController } = require('../controllers/userControllers')
 const { addtocartController, updateCartQuantityController, getallcarts } = require('../controllers/cartController')
 const { paymentCreateController, paymentVerificationController, reOrderController, rePaymentController } = require('../controllers/paymentControllers')
 const router = express.Router()
@@ -325,5 +325,8 @@ router.post('/repayment/:orderId', rePaymentController)
  *         description: Internal server error
  */
 router.get('/reorder/:orderId', reOrderController)
+
+router.post('/wishlist',addWishlistController)
+
 
 module.exports = router

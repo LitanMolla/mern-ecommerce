@@ -21,7 +21,7 @@ app.use(cors())
 app.use('/uploads', express.static('./uploads'))
 app.use('/api/v1/auth', authRoutes)
 app.use('/api/v1/products', productRoutes)
-app.use('/api/v1/user', authMiddleware, allowRoles('user','admin'), userRoutes)
+app.use('/api/v1/user', authMiddleware, userRoutes)
 app.use('/api/v1/vendor', authMiddleware, allowRoles('vendor', 'admin'), vendorRoutes)
 app.use('/api/v1/admin', authMiddleware, allowRoles('admin'), adminRoutes)
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));

@@ -1,5 +1,5 @@
 1. backend - feature list
-2. Api: Delete User -> vendor onar product karo cart e thakle delete hobe na
+2. Api: Delete User -> vendor onar product karo cart e thakle delete hobe na => done
 3. Wish List
 4. faild hole abar payment kora
 5. product and comment: multiple image delete
